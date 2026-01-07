@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Recherche Usine via WebSocket</title>
+</head>
+<body>
+  <h1>Recherche d'une Usine</h1>
+  <input type="text" id="searchInput" placeholder="Nom de l'usine" />
+  <button onclick="searchUsine()">Rechercher</button>
+
+  <h3>Résultats:</h3>
+  <div id="result"></div>
+
+  <script src="https://cdn.socket.io/4.5.1/socket.io.min.js"></script>
+  <script>
+    // Connect to the WebSocket server
+    const socket = io('http://localhost:3000');  // Change this to your NestJS WebSocket server URL
+
+    // Function to trigger search
+    function searchUsine() {
+      const searchQuery = document.getElementById('searchInput').value;
+      
+      // Emit the search query to the server
+      socket.emit('findUsine', searchQuery);
+    }
+
+    // Listen for the 'usineFound' event and display results
+    socket.on('usineFound', (usines) => {
+      const resultDiv = document.getElementById('result');
+      resultDiv.innerHTML = '';  // Clear previous results
+
+      if (usines.length > 0) {
+        usines.forEach((usine) => {
+          resultDiv.innerHTML += `
+            <p><strong>Nom:</strong> ${usine.nom}</p>
+            <p><strong>Date de Construction:</strong> ${usine.dateConstruction}</p>
+            <p><strong>Statut:</strong> ${usine.statut ? 'Active' : 'Inactive'}</p>
+            <p><strong>Nombre d'Employés:</strong> ${usine.nbrEmployee}</p>
+            <hr />
+          `;
+        });
+      } else {
+        resultDiv.innerHTML = `<p>Aucune usine trouvée pour "${searchQuery}"</p>`;
+      }
+    });
+
+    // Handle errors (if any)
+    socket.on('error', (error) => {
+      console.error('Error:', error);
+    });
+  </script>
+</body>
+</html>
